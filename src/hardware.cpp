@@ -1,34 +1,27 @@
 #include "../include/hardware.hpp"
+
 #include <Arduino.h>
 
 namespace traffic {
-  
+
 namespace {
 
 constexpr uint8_t toPin(Pin pin) noexcept {
   return static_cast<uint8_t>(pin);
-} 
-
 }
 
-extern constexpr std::array<Pin, kLedCount> kLeds { 
-    Pin::Red, 
-    Pin::Yellow,
-    Pin::Green,
-    Pin::PedGreen,
-    Pin::PedRed
-};
+}  // namespace
 
-extern constexpr std::array<Pin, kTrafficPinCount> kTrafficPins{{
-  Pin::Red,
-  Pin::Yellow,
-  Pin::Green
-}};
+extern constexpr std::array<Pin, kLedCount> kLeds{
+    Pin::Red, Pin::Yellow, Pin::Green, Pin::PedGreen, Pin::PedRed};
+
+extern constexpr std::array<Pin, kTrafficPinCount> kTrafficPins{
+    {Pin::Red, Pin::Yellow, Pin::Green}};
 
 bool crosswalkRequested = false;
 
 void writePin(Pin pin, bool active) {
-  digitalWrite(toPin(pin),active ? HIGH : LOW);
+  digitalWrite(toPin(pin), active ? HIGH : LOW);
 }
 
 bool isButtonPressed() {
@@ -61,4 +54,4 @@ void setPedestrianWalk(bool walk) {
   writePin(Pin::PedRed, !walk);
 }
 
-}
+}  // namespace traffic

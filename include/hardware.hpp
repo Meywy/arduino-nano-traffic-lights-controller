@@ -31,4 +31,4 @@ void setPedestrianWalk(bool walk);
 bool isButtonPressed();
 void pollCrosswalkButton();
 
-} // namespace traffic
+}  // namespace traffic

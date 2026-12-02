@@ -1,4 +1,5 @@
 #include "sequence.hpp"
+
 #include <Arduino.h>
 
 namespace traffic {
@@ -9,22 +10,14 @@ constexpr uint16_t kBaseDelayMs = 2500;
 constexpr uint16_t kClearanceMs = 1000;
 constexpr uint16_t kPedWalkMs = 3000;
 
-constexpr std::array<uint16_t, kStepCount> kDurations{{
-  kBaseDelayMs,
-  kBaseDelayMs / 2,
-  kBaseDelayMs,
-  kBaseDelayMs / 2
-}};
+constexpr std::array<uint16_t, kStepCount> kDurations{
+    {kBaseDelayMs, kBaseDelayMs / 2, kBaseDelayMs, kBaseDelayMs / 2}};
 
-constexpr std::array<Step, kStepCount> kStepSequence{{
-  {{ 1, 0, 0 }},
-  {{ 1, 1, 0 }},
-  {{ 0, 0, 1 }},
-  {{ 0, 1, 0 }}
-}};
+constexpr std::array<Step, kStepCount> kStepSequence{
+    {{{1, 0, 0}}, {{1, 1, 0}}, {{0, 0, 1}}, {{0, 1, 0}}}};
 
-} // namespace
-  
+}  // namespace
+
 void waitStep(uint16_t duration_ms) {
   const uint32_t start = millis();
   while (millis() - start < duration_ms) {
@@ -34,7 +27,7 @@ void waitStep(uint16_t duration_ms) {
 }
 
 void serveCrosswalk() {
-  applyTrafficStates({ 1, 0, 0});
+  applyTrafficStates({1, 0, 0});
   delay(kClearanceMs);
   setPedestrianWalk(true);
   delay(kPedWalkMs);
@@ -46,7 +39,6 @@ void applyStep(std::size_t index) {
   const Step& step = kStepSequence[index];
   applyTrafficStates(step.states);
   waitStep(kDurations[index]);
- 
 }
 
 void runSequence() {
@@ -59,4 +51,4 @@ void runSequence() {
   }
 }
 
-} // namespace traffic
+}  // namespace traffic

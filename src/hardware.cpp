@@ -1,4 +1,4 @@
-#include "../include/hardware.hpp"
+#include "hardware.hpp"
 
 #include <Arduino.h>
 

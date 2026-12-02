@@ -1,5 +1,20 @@
-compilation/
+# Build output
 build/
+compilation/
+compile_commands.json
 *.hex
 *.elf
+*.eep
+*.bin
+*.map
+*.d
+
+# Editor / tooling
 .DS_Store
+.vscode/
+.cache/
+.clangd/
+
+# Nix
+result
+result-*

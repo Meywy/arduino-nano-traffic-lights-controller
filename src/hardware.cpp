@@ -12,11 +12,19 @@ constexpr uint8_t toPin(Pin pin) noexcept {
 
 }  // namespace
 
-extern constexpr std::array<Pin, kLedCount> kLeds{
-    Pin::Red, Pin::Yellow, Pin::Green, Pin::PedGreen, Pin::PedRed};
+extern constexpr std::array<Pin, kLedCount> kLeds{{
+    Pin::Red,
+    Pin::Yellow,
+    Pin::Green,
+    Pin::PedGreen,
+    Pin::PedRed,
+}};
 
-extern constexpr std::array<Pin, kTrafficPinCount> kTrafficPins{
-    {Pin::Red, Pin::Yellow, Pin::Green}};
+extern constexpr std::array<Pin, kTrafficPinCount> kTrafficPins{{
+    Pin::Red,
+    Pin::Yellow,
+    Pin::Green,
+}};
 
 bool crosswalkRequested = false;
 

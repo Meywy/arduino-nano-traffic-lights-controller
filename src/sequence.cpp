@@ -10,11 +10,19 @@ constexpr uint16_t kBaseDelayMs = 2500;
 constexpr uint16_t kClearanceMs = 1000;
 constexpr uint16_t kPedWalkMs = 3000;
 
-constexpr std::array<uint16_t, kStepCount> kDurations{
-    {kBaseDelayMs, kBaseDelayMs / 2, kBaseDelayMs, kBaseDelayMs / 2}};
+constexpr std::array<uint16_t, kStepCount> kDurations{{
+    kBaseDelayMs,
+    kBaseDelayMs / 2,
+    kBaseDelayMs,
+    kBaseDelayMs / 2,
+}};
 
-constexpr std::array<Step, kStepCount> kStepSequence{
-    {{{1, 0, 0}}, {{1, 1, 0}}, {{0, 0, 1}}, {{0, 1, 0}}}};
+constexpr std::array<Step, kStepCount> kStepSequence{{
+    {{1, 0, 0}},
+    {{1, 1, 0}},
+    {{0, 0, 1}},
+    {{0, 1, 0}},
+}};
 
 }  // namespace
 

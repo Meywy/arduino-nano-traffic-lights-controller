@@ -22,7 +22,6 @@ using StateRow = std::array<bool, kTrafficPinCount>;
 
 extern const std::array<Pin, kLedCount> kLeds;
 extern const std::array<Pin, kTrafficPinCount> kTrafficPins;
-extern bool crosswalkRequested;
 
 void configurePins();
 void writePin(Pin pin, bool active);
@@ -30,6 +29,8 @@ void applyTrafficStates(const StateRow& states);
 void setPedestrianWalk(bool walk);
 void setPedestrianGreen(bool on);
 bool isButtonPressed();
+void updateButtonDebounce(uint32_t nowMs);
+bool consumeButtonPress();
 void pollCrosswalkButton();
 
 }  // namespace traffic

@@ -58,8 +58,12 @@ void applyTrafficStates(const StateRow& states) {
 }
 
 void setPedestrianWalk(bool walk) {
-  writePin(Pin::PedGreen, walk);
-  writePin(Pin::PedRed, !walk);
+  writePin(Pin::PedGreen, walk ? HIGH : LOW);
+  writePin(Pin::PedRed, !walk ? HIGH : LOW);
+}
+
+void setPedestrianGreen(bool on) {
+    writePin(Pin::PedGreen, on ? HIGH : LOW);
 }
 
 }  // namespace traffic

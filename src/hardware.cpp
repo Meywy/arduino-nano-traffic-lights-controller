@@ -2,13 +2,25 @@
 #include "crosswalk.hpp"
 
 #include <Arduino.h>
+#include <cstdint>
 
 namespace traffic {
 
 namespace {
 
+constexpr uint32_t kDebounceMs = 35;
+
+bool lastRawPressed = false;
+bool debouncedPressed = false;
+bool pressEdgePending = false;
+uint32_t lastDebounceChangeMs = 0;
+
 constexpr uint8_t toPin(Pin pin) noexcept {
   return static_cast<uint8_t>(pin);
+}
+
+bool readRawButtonPressed() {
+  return digitalRead(toPin(Pin::Button)) == LOW;
 }
 
 }  // namespace
@@ -32,17 +44,55 @@ void writePin(Pin pin, bool active) {
 }
 
 bool isButtonPressed() {
-  return digitalRead(toPin(Pin::Button)) == LOW;
+  return debouncedPressed; 
+}
+
+void updateButtonDebounce(uint32_t nowMs) {
+  const bool rawPressed = readRawButtonPressed();
+
+  if (rawPressed != lastRawPressed) {
+    lastRawPressed = rawPressed;
+    lastDebounceChangeMs = nowMs;
+    return;
+  }
+
+  if (nowMs - lastDebounceChangeMs < kDebounceMs) {
+    return;
+  }
+
+  if (rawPressed == debouncedPressed) {
+    return;
+  }
+
+  debouncedPressed = rawPressed;
+  if (debouncedPressed) {
+    pressEdgePending = true;
+  }
+}
+
+bool consumeButtonPress() {
+  if (!pressEdgePending) {
+    return false;
+  }
+  pressEdgePending = false;
+  return true;
 }
 
 void pollCrosswalkButton() {
-  if (isButtonPressed()) {
+  updateButtonDebounce(millis());
+  if (consumeButtonPress()) {
     crosswalk::request();
   }
 }
 
 void configurePins() {
   pinMode(toPin(Pin::Button), INPUT_PULLUP);
+  const uint32_t nowMs = millis();
+  lastRawPressed = readRawButtonPressed();
+  debouncedPressed = lastRawPressed;
+  lastDebounceChangeMs = nowMs;
+  pressEdgePending = false;
+
   for (Pin led : kLeds) {
     pinMode(toPin(led), OUTPUT);
     writePin(led, false);

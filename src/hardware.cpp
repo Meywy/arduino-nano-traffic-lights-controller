@@ -87,6 +87,9 @@ void pollCrosswalkButton() {
 
 void configurePins() {
   pinMode(toPin(Pin::Button), INPUT_PULLUP);
+  pinMode(toPin(Pin::Buzzer), OUTPUT);
+  noTone(toPin(Pin::Buzzer));
+
   const uint32_t nowMs = millis();
   lastRawPressed = readRawButtonPressed();
   debouncedPressed = lastRawPressed;
@@ -113,6 +116,14 @@ void setPedestrianWalk(bool walk) {
 
 void setPedestrianGreen(bool on) {
   writePin(Pin::PedGreen, on ? HIGH : LOW);
+}
+
+void beepBuzzer(uint16_t frequencyHz, uint32_t durationMs) {
+  tone(toPin(Pin::Buzzer), frequencyHz, durationMs);
+}
+
+void stopBuzzer() {
+  noTone(toPin(Pin::Buzzer));
 }
 
 }  // namespace traffic

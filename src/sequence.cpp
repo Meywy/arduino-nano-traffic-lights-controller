@@ -11,7 +11,12 @@ namespace {
 
 constexpr uint16_t kBaseDelayMs = 2500;
 constexpr uint16_t kClearanceMs = 1000;
-constexpr uint16_t kPollIntervalMs = 5;
+
+enum class SequenceMode : uint8_t {
+  Cycle,
+  Clearance,
+  ServingCrosswalk
+};
 
 constexpr std::array<uint16_t, kStepCount> kDurations{{
     kBaseDelayMs,
@@ -27,41 +32,60 @@ constexpr std::array<Step, kStepCount> kStepSequence{{
     {{0, 1, 0}},
 }};
 
+SequenceMode mode = SequenceMode::Cycle;
+std::size_t stepIndex = 0;
+uint32_t stepStartMs = 0;
+uint32_t clearanceStartMs = 0;
+
 }  // namespace
 
-void waitStep(uint16_t duration_ms) {
-  const uint32_t start = millis();
-  while (millis() - start < duration_ms) {
-    pollCrosswalkButton();
-    delay(kPollIntervalMs);
+void updateSequence(uint32_t nowMs) {
+  updateButtonDebounce(nowMs);
+  if (consumeButtonPress()) {
+    crosswalk::request();
   }
-}
 
-void serveCrosswalk() {
-  applyTrafficStates({1, 0, 0});
-  delay(kClearanceMs);
+  switch (mode) {
+    case SequenceMode::Cycle:
+      setPedestrianWalk(false);
+      applyTrafficStates(kStepSequence[stepIndex].states);
 
-  crosswalk::request();
-  while (crosswalk::isActive()) {
-    crosswalk::serve(millis());
-    delay(kPollIntervalMs);
+      if (nowMs - stepStartMs < kDurations[stepIndex]) {
+        return;
+      }
+
+      stepIndex = (stepIndex + 1) % kStepCount;
+      stepStartMs = nowMs;
+
+      if (stepIndex == 0 && crosswalk::isActive()) {
+        applyTrafficStates({1, 0, 0});
+        clearanceStartMs = nowMs;
+        mode = SequenceMode::Clearance;
+      }
+      return;
+
+    case SequenceMode::Clearance:
+      applyTrafficStates({1, 0, 0});
+      if (nowMs - clearanceStartMs < kClearanceMs) {
+        return;
+      }
+      mode = SequenceMode::ServingCrosswalk;
+      return;
+
+    case SequenceMode::ServingCrosswalk:
+      applyTrafficStates({1, 0, 0});
+      crosswalk::serve(nowMs);
+      if (!crosswalk::isActive()) {
+        stepIndex = 0;
+        stepStartMs = nowMs;
+        mode = SequenceMode::Cycle;
+      }
+      return;
   }
-}
-
-void applyStep(std::size_t index) {
-  const Step& step = kStepSequence[index];
-  applyTrafficStates(step.states);
-  waitStep(kDurations[index]);
 }
 
 void runSequence() {
-  for (std::size_t i = 0; i < kStepCount; ++i) {
-    setPedestrianWalk(false);
-    applyStep(i);
-  }
-  if (crosswalk::isActive()) {
-    serveCrosswalk();
-  }
+  updateSequence(millis());
 }
 
 }  // namespace traffic

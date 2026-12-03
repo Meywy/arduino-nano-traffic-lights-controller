@@ -28,6 +28,7 @@ void configurePins();
 void writePin(Pin pin, bool active);
 void applyTrafficStates(const StateRow& states);
 void setPedestrianWalk(bool walk);
+void setPedestrianGreen(bool on);
 bool isButtonPressed();
 void pollCrosswalkButton();
 

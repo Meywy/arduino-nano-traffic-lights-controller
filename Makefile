@@ -1,21 +1,32 @@
-B := arduino:avr:nano:cpu=atmega328
-P := /dev/ttyUSB0
+FQBN ?= arduino:avr:nano:cpu=atmega328
+PORT ?= /dev/ttyUSB0
 SHIMS := $(abspath ./common)
 INC := $(abspath ./include)
 SRC_DIR := $(abspath ./src)
 BUILD_DIR := $(abspath ./build)
 SKETCH_YAML := $(SRC_DIR)/sketch.yaml
 
-.PHONY: all upload clean rebuild
+EXTRA_FLAGS := -I$(SRC_DIR) -I$(INC) -I$(SHIMS) -std=gnu++17 -Wall -Wextra
 
-all:
-	arduino-cli compile --config-file $(SKETCH_YAML) -b $(B) \
+.PHONY: all build upload clean rebuild
+
+all: build
+
+build:
+	arduino-cli compile \
+		--config-file $(SKETCH_YAML) \
+		--fqbn $(FQBN) \
 		--build-path $(BUILD_DIR) \
-		--build-property compiler.cpp.extra_flags="-I$(SRC_DIR) -I$(INC) -I$(SHIMS) -std=gnu++17" $(SRC_DIR)
+		--build-property "compiler.cpp.extra_flags=$(EXTRA_FLAGS)" \
+		$(SRC_DIR)
 
-upload: all
-	arduino-cli upload --config-file $(SKETCH_YAML) -b $(B) \
-		--build-path $(BUILD_DIR) -p $(P) $(SRC_DIR)
+upload: build
+	arduino-cli upload \
+		--config-file $(SKETCH_YAML) \
+		--fqbn $(FQBN) \
+		--port $(PORT) \
+		--build-path $(BUILD_DIR) \
+		$(SRC_DIR)
 
 clean:
 	rm -rf $(BUILD_DIR) compile_commands.json

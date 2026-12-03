@@ -1,4 +1,5 @@
 #include "hardware.hpp"
+#include "crosswalk.hpp"
 
 #include <Arduino.h>
 
@@ -26,8 +27,6 @@ extern constexpr std::array<Pin, kTrafficPinCount> kTrafficPins{{
     Pin::Green,
 }};
 
-bool crosswalkRequested = false;
-
 void writePin(Pin pin, bool active) {
   digitalWrite(toPin(pin), active ? HIGH : LOW);
 }
@@ -38,7 +37,7 @@ bool isButtonPressed() {
 
 void pollCrosswalkButton() {
   if (isButtonPressed()) {
-    crosswalkRequested = true;
+    crosswalk::request();
   }
 }
 
@@ -63,7 +62,7 @@ void setPedestrianWalk(bool walk) {
 }
 
 void setPedestrianGreen(bool on) {
-    writePin(Pin::PedGreen, on ? HIGH : LOW);
+  writePin(Pin::PedGreen, on ? HIGH : LOW);
 }
 
 }  // namespace traffic

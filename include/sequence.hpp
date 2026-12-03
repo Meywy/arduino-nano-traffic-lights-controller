@@ -13,9 +13,7 @@ struct Step {
   StateRow states;
 };
 
-void waitStep(uint16_t duration_ms);
-void serveCrosswalk();
-void applyStep(std::size_t index);
+void updateSequence(uint32_t nowMs);
 void runSequence();
 
 }  // namespace traffic

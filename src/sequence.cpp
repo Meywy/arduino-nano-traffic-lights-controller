@@ -1,6 +1,7 @@
 #include "sequence.hpp"
 
 #include <Arduino.h>
+#include <cstdint>
 
 namespace traffic {
 
@@ -8,7 +9,12 @@ namespace {
 
 constexpr uint16_t kBaseDelayMs = 2500;
 constexpr uint16_t kClearanceMs = 1000;
-constexpr uint16_t kPedWalkMs = 3000;
+constexpr uint16_t kPedWalkTotalMs = 5000;
+constexpr uint16_t kPedFlickerWindowMs = 2000;
+constexpr uint16_t kPedSolidWalkMs = kPedWalkTotalMs - kPedFlickerWindowMs;
+
+constexpr uint16_t kPedBlinkHalfPeriod = 250;
+constexpr uint8_t kPedBlinkCount = kPedFlickerWindowMs / (kPedBlinkHalfPeriod * 2);
 
 constexpr std::array<uint16_t, kStepCount> kDurations{{
     kBaseDelayMs,
@@ -38,7 +44,15 @@ void serveCrosswalk() {
   applyTrafficStates({1, 0, 0});
   delay(kClearanceMs);
   setPedestrianWalk(true);
-  delay(kPedWalkMs);
+  delay(kPedSolidWalkMs);
+
+  for (uint8_t i = 0; i < kPedBlinkCount; ++i) {
+    setPedestrianGreen(false);
+    delay(kPedBlinkHalfPeriod);
+    setPedestrianGreen(true);
+    delay(kPedBlinkHalfPeriod);
+  }
+
   setPedestrianWalk(false);
   crosswalkRequested = false;
 }

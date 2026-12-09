@@ -4,7 +4,7 @@ SHIMS := $(abspath ./common)
 INC := $(abspath ./include)
 SRC_DIR := $(abspath ./src)
 BUILD_DIR := $(abspath ./build)
-SKETCH_YAML := $(SRC_DIR)/sketch.yaml
+SKETCH_YAML := $(abspath ./sketch.yaml)
 
 EXTRA_FLAGS := -I$(SRC_DIR) -I$(INC) -I$(SHIMS) -std=gnu++17 -Wall -Wextra
 

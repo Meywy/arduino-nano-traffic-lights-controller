@@ -16,6 +16,7 @@
             arduino-cli
             arduino-language-server
             gnumake
+            clang
           ];
         };
       });

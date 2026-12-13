@@ -7,11 +7,11 @@
 namespace traffic {
 
 enum Pin : uint8_t {
-  TrafficGround = 14,
-  Green = 15,
-  Yellow = 16,
-  Red = 17,
-  Button = 19,
+  Red = 14,
+  Yellow = 15,
+  Green = 16,
+  Button = 17,
+  Buzzer = 18,
   PedGreen = 13,
   PedRed = 12
 };
@@ -33,5 +33,7 @@ bool isButtonPressed();
 void updateButtonDebounce(uint32_t nowMs);
 bool consumeButtonPress();
 void pollCrosswalkButton();
+void beepBuzzer(uint16_t frequencyHz, uint32_t durationMs);
+void stopBuzzer();
 
 }  // namespace traffic

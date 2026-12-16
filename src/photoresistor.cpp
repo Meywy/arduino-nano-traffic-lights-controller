@@ -9,7 +9,7 @@ namespace {
 constexpr uint8_t kSensorPin = A5;
 constexpr uint32_t kSampleIntervalMs = 50;
 
-constexpr uint8_t kSmoothingShift = 2;  
+constexpr uint8_t kSmoothingShift = 2;
 
 constexpr uint8_t kConfirmSamples = 20;
 
@@ -54,7 +54,7 @@ void update(uint32_t nowMs) {
 
   const bool targetNight = candidateNight(filteredRaw);
   if (!candidateDay(filteredRaw) && !targetNight) {
-    sampleCount = 0;  
+    sampleCount = 0;
     return;
   }
 

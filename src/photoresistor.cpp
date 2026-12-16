@@ -24,8 +24,13 @@ uint32_t lastSampleMs = 0;
 uint8_t sampleCount = 0;
 
 #ifdef PHOTORESISTOR_DEBUG
-constexpr uint32_t kDebugIntervalMs = 500;
+constexpr uint32_t kDebugIntervalMs = 250;
+constexpr uint16_t kAdcMax = 1023;
+constexpr float kReferenceVolts = 5.0f;
+
 uint32_t lastDebugMs = 0;
+uint16_t debugMin = kAdcMax;
+uint16_t debugMax = 0;
 #endif
 
 bool candidateNight(uint16_t raw) {
@@ -46,7 +51,7 @@ void configure() {
 
 #ifdef PHOTORESISTOR_DEBUG
   Serial.begin(9600);
-  Serial.println(F("photoresistor: raw/mode"));
+  Serial.println(F("photoresistor raw/volts/min/max every 250 ms"));
 #endif
 }
 
@@ -61,6 +66,28 @@ void update(uint32_t nowMs) {
       static_cast<int32_t>(raw) - static_cast<int32_t>(filteredRaw);
   filteredRaw = static_cast<uint16_t>(static_cast<int32_t>(filteredRaw) +
                                       delta / (1 << kSmoothingShift));
+
+#ifdef PHOTORESISTOR_DEBUG
+  if (raw < debugMin) {
+    debugMin = raw;
+  }
+  if (raw > debugMax) {
+    debugMax = raw;
+  }
+  if (nowMs - lastDebugMs >= kDebugIntervalMs) {
+    lastDebugMs = nowMs;
+    Serial.print(F("raw "));
+    Serial.print(raw);
+    Serial.print('\t');
+    Serial.print((static_cast<float>(raw) / kAdcMax) * kReferenceVolts, 2);
+    Serial.print(F(" V\tmin "));
+    Serial.print(debugMin);
+    Serial.print(F("\tmax "));
+    Serial.print(debugMax);
+    Serial.print('\t');
+    Serial.println(night ? F("night") : F("day"));
+  }
+#endif
 
   const bool targetNight = candidateNight(filteredRaw);
   if (!candidateDay(filteredRaw) && !targetNight) {
@@ -77,16 +104,6 @@ void update(uint32_t nowMs) {
     night = targetNight;
     sampleCount = 0;
   }
-
-#ifdef PHOTORESISTOR_DEBUG
-  if (nowMs - lastDebugMs >= kDebugIntervalMs) {
-    lastDebugMs = nowMs;
-    Serial.print(F("photoresistor raw "));
-    Serial.print(filteredRaw);
-    Serial.print(F(" mode "));
-    Serial.println(night ? F("night") : F("day"));
-  }
-#endif
 }
 
 bool isNight() {

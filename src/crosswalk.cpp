@@ -27,8 +27,6 @@ uint32_t lastSecondIndex = 0;
 uint32_t lastBlinkIndex = 0;
 bool greenOn = false;
 
-// Time since the walk began; both the countdown and the end-of-walk check use
-// it so the display keeps counting 3,2,1 straight through the flash phase.
 uint32_t elapsedMs(uint32_t nowMs) {
   return nowMs - walkStartMs;
 }

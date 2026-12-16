@@ -8,11 +8,6 @@ SKETCH_YAML := $(abspath ./sketch.yaml)
 
 EXTRA_FLAGS := -I$(SRC_DIR) -I$(INC) -I$(SHIMS) -std=gnu++17 -Wall -Wextra
 
-# Set PHOTO_DEBUG=1 to stream the filtered light level and mode over serial.
-ifeq ($(PHOTO_DEBUG),1)
-EXTRA_FLAGS += -DPHOTORESISTOR_DEBUG
-endif
-
 HOST_CXX ?= clang++
 HOST_TEST_BIN := $(abspath ./build/host/day_night_test)
 HOST_TEST_SOURCES := \

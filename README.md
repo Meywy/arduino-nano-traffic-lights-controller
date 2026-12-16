@@ -17,10 +17,10 @@ A photoresistor on A5 (PC5, digital pin 19) selects the mode automatically:
 
 The ADC thresholds live in `src/photoresistor.cpp` (`kNightBelow`,
 `kDayAbove`). If the divider is wired so the reading is high in the dark, set
-`kLightIsHighInDay` to `false`. To watch the filtered level while tuning:
+`kLightIsHighInDay` to `false`.
 
-```sh
-make upload PHOTO_DEBUG=1
-arduino-cli monitor -p /dev/ttyUSB0 -c baudrate=9600
-```
+The firmware prints nothing over serial, so tune the band by observation: the
+mode flips to night once the smoothed reading has stayed below `kNightBelow` for
+20 samples (about 1 s), and back to day above `kDayAbove`. Keep a gap between the
+two values so the mode does not oscillate at the boundary.
 

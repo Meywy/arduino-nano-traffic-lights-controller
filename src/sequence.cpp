@@ -159,8 +159,6 @@ void updateSequence(uint32_t nowMs) {
 
     case SequenceMode::NightClearance:
       if (!photoresistor::isNight()) {
-        // Daylight came back mid-delay: the pending request is served by the
-        // normal day cycle instead of the night one.
         enterDayCycle(nowMs);
         return;
       }

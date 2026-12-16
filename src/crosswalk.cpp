@@ -6,12 +6,11 @@
 namespace {
 
 constexpr uint32_t kSolidWalkMs = 3000;
-constexpr uint32_t kBlinkHalfPeriodMs = 250;
+constexpr uint32_t kBlinkHalfPeriodMs = 125;
+constexpr uint32_t kSecondMs = 1000;
 
-constexpr uint32_t kSolidTickIntervalMs = 600;
-constexpr uint32_t kFlickerTickIntervalMs = 250;
-constexpr uint16_t kSolidTickFreqHz = 300;
-constexpr uint16_t kFlickerTickFreqHz = 450;
+constexpr uint16_t kSecondTickFreqHz = 300;
+constexpr uint16_t kBlinkTickFreqHz = 450;
 constexpr uint32_t kTickDurationMs = 40;
 
 enum class CrosswalkStage : uint8_t {
@@ -22,29 +21,46 @@ enum class CrosswalkStage : uint8_t {
 
 CrosswalkStage stage = CrosswalkStage::Idle;
 bool requested = false;
-uint32_t phaseStartMs = 0;
-uint32_t lastBlinkMs = 0;
-uint32_t lastTickMs = 0;
+uint32_t walkStartMs = 0;
+uint32_t blinkStartMs = 0;
+uint32_t lastSecondIndex = 0;
+uint32_t lastBlinkIndex = 0;
 bool greenOn = false;
+
+// Time since the walk began; both the countdown and the end-of-walk check use
+// it so the display keeps counting 3,2,1 straight through the flash phase.
+uint32_t elapsedMs(uint32_t nowMs) {
+  return nowMs - walkStartMs;
+}
+
+// One tick per whole second of walk time, so the beep lands on the same
+// instant the countdown display drops to the next number.
+void updateSecondTick(uint32_t nowMs) {
+  const uint32_t secondIndex = elapsedMs(nowMs) / kSecondMs;
+  if (secondIndex == lastSecondIndex) {
+    return;
+  }
+  lastSecondIndex = secondIndex;
+  traffic::beepBuzzer(kSecondTickFreqHz, kTickDurationMs);
+}
 
 void beginSolidWalk(uint32_t nowMs) {
   requested = false;
   stage = CrosswalkStage::SolidWalk;
-  phaseStartMs = nowMs;
-  lastBlinkMs = nowMs;
-  lastTickMs = nowMs;
+  walkStartMs = nowMs;
+  lastSecondIndex = 0;
   greenOn = true;
   traffic::setPedestrianWalk(true);
-  traffic::beepBuzzer(kSolidTickFreqHz, kTickDurationMs);
+  traffic::beepBuzzer(kSecondTickFreqHz, kTickDurationMs);
 }
 
 void beginFlickerWalk(uint32_t nowMs) {
   stage = CrosswalkStage::FlickerWalk;
-  lastBlinkMs = nowMs;
-  lastTickMs = nowMs;
-  greenOn = false;
+  blinkStartMs = nowMs;
+  lastBlinkIndex = 0;
+  greenOn = true;
   traffic::setPedestrianGreen(greenOn);
-  traffic::beepBuzzer(kFlickerTickFreqHz, kTickDurationMs);
+  traffic::beepBuzzer(kBlinkTickFreqHz, kTickDurationMs);
 }
 
 void finishWalk() {
@@ -53,23 +69,18 @@ void finishWalk() {
   traffic::stopBuzzer();
 }
 
-void updateSolidWalk(uint32_t nowMs) {
-  if (nowMs - lastTickMs >= kSolidTickIntervalMs) {
-    lastTickMs = nowMs;
-    traffic::beepBuzzer(kSolidTickFreqHz, kTickDurationMs);
-  }
-}
-
+// Blink phase: the green LED and the buzzer share one index derived from the
+// blink clock, so every flash is marked by a beep and neither can drift.
 void updateFlicker(uint32_t nowMs) {
-  if (nowMs - lastBlinkMs >= kBlinkHalfPeriodMs) {
-    lastBlinkMs = nowMs;
-    greenOn = !greenOn;
-    traffic::setPedestrianGreen(greenOn);
+  const uint32_t blinkIndex = (nowMs - blinkStartMs) / kBlinkHalfPeriodMs;
+  if (blinkIndex == lastBlinkIndex) {
+    return;
   }
-
-  if (nowMs - lastTickMs >= kFlickerTickIntervalMs) {
-    lastTickMs = nowMs;
-    traffic::beepBuzzer(kFlickerTickFreqHz, kTickDurationMs);
+  lastBlinkIndex = blinkIndex;
+  greenOn = (blinkIndex % 2U) == 0U;
+  traffic::setPedestrianGreen(greenOn);
+  if (greenOn) {
+    traffic::beepBuzzer(kBlinkTickFreqHz, kTickDurationMs);
   }
 }
 
@@ -94,20 +105,35 @@ void serve(uint32_t nowMs) {
       return;
 
     case CrosswalkStage::SolidWalk:
-      updateSolidWalk(nowMs);
-      if (nowMs - phaseStartMs >= kSolidWalkMs) {
+      if (elapsedMs(nowMs) >= kSolidWalkMs) {
         beginFlickerWalk(nowMs);
+        return;
       }
+      updateSecondTick(nowMs);
       return;
 
     case CrosswalkStage::FlickerWalk:
-      if (nowMs - phaseStartMs >= kTotalWalkMs) {
+      if (elapsedMs(nowMs) >= kTotalWalkMs) {
         finishWalk();
         return;
       }
       updateFlicker(nowMs);
       return;
   }
+}
+
+uint8_t remainingSeconds(uint32_t nowMs) {
+  if (stage == CrosswalkStage::Idle) {
+    return 0;
+  }
+
+  const uint32_t elapsed = elapsedMs(nowMs);
+  if (elapsed >= kTotalWalkMs) {
+    return 0;
+  }
+
+  return static_cast<uint8_t>(
+      (kTotalWalkMs - elapsed + (kSecondMs - 1U)) / kSecondMs);
 }
 
 }  // namespace crosswalk

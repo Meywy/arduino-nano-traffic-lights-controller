@@ -12,7 +12,6 @@ namespace {
 
 constexpr uint16_t kBaseDelayMs = 2500;
 constexpr uint16_t kClearanceMs = 1000;
-constexpr uint32_t kSecondMs = 1000U;
 
 enum class SequenceMode : uint8_t {
   Cycle,
@@ -40,20 +39,10 @@ uint32_t stepStartMs = 0;
 uint32_t clearanceStartMs = 0;
 
 bool countdownRunning = false;
-uint8_t countdownSeconds = 0;
-uint32_t lastCountdownTickMs = 0;
 
 void resetWalkCountdown() {
   countdownRunning = false;
-  countdownSeconds = 0;
   display::setNumber(0, false);
-}
-
-void startWalkCountdown(uint32_t nowMs) {
-  countdownRunning = true;
-  countdownSeconds = static_cast<uint8_t>((crosswalk::kTotalWalkMs + (kSecondMs - 1U)) / kSecondMs);
-  lastCountdownTickMs = nowMs;
-  display::setNumber(countdownSeconds, true);
 }
 
 void updateWalkCountdown(uint32_t nowMs) {
@@ -62,13 +51,7 @@ void updateWalkCountdown(uint32_t nowMs) {
     return;
   }
 
-  display::setNumber(countdownSeconds, true);
-
-  if (countdownSeconds > 0 && (nowMs - lastCountdownTickMs) >= kSecondMs) {
-    lastCountdownTickMs += kSecondMs;
-    --countdownSeconds;
-    display::setNumber(countdownSeconds, true);
-  }
+  display::setNumber(crosswalk::remainingSeconds(nowMs), true);
 }
 
 }  // namespace
@@ -103,20 +86,21 @@ void updateSequence(uint32_t nowMs) {
       if (nowMs - clearanceStartMs < kClearanceMs) {
         return;
       }
-      startWalkCountdown(nowMs);
+      countdownRunning = true;
       mode = SequenceMode::ServingCrosswalk;
       return;
 
     case SequenceMode::ServingCrosswalk:
       applyTrafficStates({1, 0, 0});
       crosswalk::serve(nowMs);
-      updateWalkCountdown(nowMs);
       if (!crosswalk::isActive()) {
         resetWalkCountdown();
         stepIndex = 0;
         stepStartMs = nowMs;
         mode = SequenceMode::Cycle;
+        return;
       }
+      updateWalkCountdown(nowMs);
       return;
   }
 }

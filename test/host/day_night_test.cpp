@@ -24,7 +24,9 @@ void check(bool condition, const char* message) {
   }
 }
 
-bool pinOn(uint8_t pinNumber) { return fake::pinLevels[pinNumber] == HIGH; }
+bool pinOn(uint8_t pinNumber) {
+  return fake::pinLevels[pinNumber] == HIGH;
+}
 
 void runFor(uint32_t startMs, uint32_t durationMs) {
   const uint32_t endMs = startMs + durationMs;

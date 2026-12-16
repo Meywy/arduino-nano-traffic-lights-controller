@@ -25,7 +25,9 @@ inline void reset() {
   }
 }
 
-inline int pin(uint8_t pinNumber) { return pinLevels[pinNumber]; }
+inline int pin(uint8_t pinNumber) {
+  return pinLevels[pinNumber];
+}
 
 }  // namespace fake
 
@@ -49,7 +51,9 @@ inline int analogRead(uint8_t pinNumber) {
   return fake::analogRaw;
 }
 
-inline uint32_t millis() { return fake::nowMs; }
+inline uint32_t millis() {
+  return fake::nowMs;
+}
 
 inline void tone(uint8_t pinNumber, uint16_t frequency, uint32_t duration) {
   (void)pinNumber;
@@ -57,4 +61,6 @@ inline void tone(uint8_t pinNumber, uint16_t frequency, uint32_t duration) {
   (void)duration;
 }
 
-inline void noTone(uint8_t pinNumber) { (void)pinNumber; }
+inline void noTone(uint8_t pinNumber) {
+  (void)pinNumber;
+}
